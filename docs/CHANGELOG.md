@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.45.3-ohade.4] - 2026-12-01
+
+### Changed
+
+- In Claude Code, a reply that shows a numeric series now asks the model to draw it with Easel's chart tool (`mcp__easel__chart`, built into Claude Code 2.1.330 and later) instead of a mermaid xychart. Mermaid stays for flows, sequences, pies and gantt schedules. The Codex and OpenCode hints are unchanged ([fork change](https://github.com/ohade/prismantis/commit/8aa2aac)).
+
 ## [0.45.3-ohade.3] - 2026-11-09
 
 ### Fixed
