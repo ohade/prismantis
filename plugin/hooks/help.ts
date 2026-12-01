@@ -9,6 +9,8 @@ export const HINT = [
   'Put any command or snippet the user may run or copy in a fenced block with a language tag, never inline code: fenced blocks get a copy button, inline code does not.',
 ].join(' ')
 
+export const CHART_TOOL_HINT = 'When the mcp__easel__chart tool is available, draw a numeric series by calling it with the rows instead of writing a mermaid xychart, and tell the user the headline number; keep mermaid for flows, sequences, pies and gantt schedules.'
+
 export const showcaseText = (themes: readonly string[]): string => `
 # prismantis
 
