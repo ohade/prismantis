@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.45.3-ohade.5] - 2026-12-03
+
+### Changed
+
+- The render hint now rides the first prompt of a conversation and every tenth prompt after it, instead of every prompt. A new conversation or a compaction resets the count, so the hint comes back on the next prompt. Nine of every ten prompts no longer repeat it.
+
 ## [0.45.3-ohade.4] - 2026-12-01
 
 ### Changed

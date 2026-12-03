@@ -3,6 +3,7 @@ import { expect, mock, test } from './testing'
 import { FIGURE_HINT } from '../hooks/figure'
 import { HINT } from '../hooks/help'
 
+const SUMMARY = { role: 'user' as const, text: 'summary', toolUses: [] }
 const carriesHint = (context: readonly string[] | undefined) => (context ?? []).includes(HINT) && (context ?? []).includes(FIGURE_HINT)
 
 test('the render hint rides your first prompt and every tenth after it, not each one', async ($, on) => {
@@ -23,10 +24,10 @@ test('a compaction brings the render hint back on the next prompt', async ($, on
     seen.push(e.context)
     return { text: e.text, context: e.context }
   })
-  on('session.compact', () => ({ messages: [] }))
+  on('session.compact', () => ({ messages: [SUMMARY] }))
   await $.prompt.submit({ text: 'first', wait: false, origin: { kind: 'composer' } })
   await $.prompt.submit({ text: 'second', wait: false, origin: { kind: 'composer' } })
-  await $.session.compact({ trigger: 'manual', messages: [] })
+  await $.session.compact({ trigger: 'manual', messages: [SUMMARY] })
   await $.prompt.submit({ text: 'after compaction', wait: false, origin: { kind: 'composer' } })
   await $.prompt.submit({ text: 'and again', wait: false, origin: { kind: 'composer' } })
   expect(seen.map(carriesHint)).toEqual([true, false, true, false])

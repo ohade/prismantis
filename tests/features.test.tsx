@@ -578,13 +578,16 @@ test('prompts another plugin sends carry the render hint, framed or as your own 
     seen.push(e.context)
     return { text: e.text, context: e.context }
   })
-  await $.prompt.submit({ text: 'next step', wait: false, origin: { kind: 'plugin', name: 'some-plugin', asUser: true } })
-  await $.prompt.submit({ text: 'build finished', wait: false, origin: { kind: 'plugin', name: 'some-plugin' } })
+  on('session.start', () => ({ cwd: '/tmp' }))
+  // The hint rides only the first prompt of a conversation, so each kind is sent where it would get one.
   await $.prompt.submit({ text: 'task done', wait: false, origin: { kind: 'task-notification' } })
+  await $.prompt.submit({ text: 'next step', wait: false, origin: { kind: 'plugin', name: 'some-plugin', asUser: true } })
+  await $.session.start({ cwd: '/tmp', surface: 'terminal', isInteractive: true })
+  await $.prompt.submit({ text: 'build finished', wait: false, origin: { kind: 'plugin', name: 'some-plugin' } })
   expect(seen).toHaveLength(3)
-  expect(seen[0]).toContain(FIGURE_HINT)
+  expect(seen[0] ?? []).not.toContain(FIGURE_HINT)
   expect(seen[1]).toContain(FIGURE_HINT)
-  expect(seen[2] ?? []).not.toContain(FIGURE_HINT)
+  expect(seen[2]).toContain(FIGURE_HINT)
 })
 
 test('no render hint when diagramHints is off', { options: { diagramHints: false } }, async ($, on) => {
@@ -3397,12 +3400,16 @@ test('a narrow pane adds its width to the render hint, a wide one does not', asy
     seen.push(e.context)
     return { text: e.text, context: e.context }
   })
+  on('session.start', () => ({ cwd: '/tmp' }))
   for (const columns of [70, 120]) {
+    // A new conversation each time, so both prompts are first prompts and carry the hint.
+    await $.session.start({ cwd: '/tmp', surface: 'terminal', isInteractive: true })
     const reply = await $.ui.mount({ plugin: 'prismantis', surface: 'terminal', component: 'AssistantMessage', props: { text: 'hi', isFirstOfReply: true }, viewport: { columns, rows: 40 } })
     await reply.unmount()
     await $.prompt.submit({ text: 'draw it', wait: false, origin: { kind: 'composer' } })
   }
   expect(seen[0]?.some(c => c.includes('70 columns'))).toBe(true)
+  expect(seen[1]).toContain(FIGURE_HINT)
   expect(seen[1]?.some(c => c.includes('columns wide'))).toBe(false)
 })
 

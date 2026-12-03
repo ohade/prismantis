@@ -762,10 +762,13 @@ const drawSetup = ($: EngineInterface, el: ReturnType<EngineInterface['ui']['res
   return [...(found.before ? [md(base, found.before, 'before')] : []), md(base, found.parts.head, 'head'), ...picks, md(base, found.parts.tail, 'tail')]
 }
 
-const hintsFor = (style: Style, latex: LatexSession, nth: number, pane?: number): string[] => [
-  ...(style.diagramHints ? [HINT, CHART_TOOL_HINT, FIGURE_HINT, ...(pane !== undefined && pane < NARROW_PANE ? [narrowHint(pane)] : []), ...(latex.ready && !latex.stopped ? [LATEX_HINT] : [])] : []),
-  ...(style.issueHint && nth % 10 === 0 ? [ISSUE_HINT] : []),
-]
+const hintsFor = (style: Style, latex: LatexSession, nth: number, pane?: number): string[] =>
+  nth % 10 !== 0
+    ? []
+    : [
+        ...(style.diagramHints ? [HINT, CHART_TOOL_HINT, FIGURE_HINT, ...(pane !== undefined && pane < NARROW_PANE ? [narrowHint(pane)] : []), ...(latex.ready && !latex.stopped ? [LATEX_HINT] : [])] : []),
+        ...(style.issueHint ? [ISSUE_HINT] : []),
+      ]
 
 const localeOf = async ($: EngineInterface, asked?: string): Promise<string> => asked ?? (await $.env.get('LC_ALL').catch(() => undefined)) ?? (await $.env.get('LANG').catch(() => undefined)) ?? ''
 
@@ -870,6 +873,7 @@ export const register: Register = (on, options) => {
   })
 
   on('session.start', async ($, e, next) => {
+    prompts = 0
     await probe($, style, probes)
     void latexEngine($, latex)
     const started = await next(e)
@@ -877,6 +881,12 @@ export const register: Register = (on, options) => {
       .register({ name: 'prismantis', description: 'Switch the prismantis theme, pick styles from samples, copy the last reply, or show the demo', argumentHint: '[theme [<name> | random] | setup [<step> [<pick>]] | copy [code] | demo]' })
       .catch(() => undefined)
     return started
+  })
+
+  on('session.compact', async (_$, e, next) => {
+    const compacted = await next(e)
+    prompts = 0
+    return compacted
   })
 
   on('command.run', { command: 'prismantis' }, async ($, e) => {
